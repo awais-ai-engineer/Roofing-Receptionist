@@ -1,0 +1,8 @@
+.env*
+!.env.example
+.git
+.next
+node_modules
+scripts
+*.tsbuildinfo
+AGENTS.md
