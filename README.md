@@ -2,6 +2,34 @@
 
 Staff dashboard for roof inspections and callback requests. It reads existing Supabase `customers`, `bookings`, `callbacks`, and `automation_requests` records. Booking, availability, cancellation, rescheduling, and callback creation use the existing n8n webhooks. Completion and callback status updates write to Supabase on the server.
 
+## Workflow walkthrough
+
+These screenshots are focused crops of the production n8n workflow. Each section shows one workflow area and explains what that part does.
+
+### 1. Check availability
+
+<p align="center"><img src="docs/workflows/availability.png" alt="Availability workflow: validate request, search eligible slots, check Google Calendar, and return available choices" width="100%"></p>
+
+The workflow validates the ZIP code and date, then searches up to seven days from the requested date. It considers one-hour inspection slots from 10 AM to 5 PM Central Time, skips weekends and US federal holidays (including observed days), and checks each candidate against Google Calendar. It returns up to three available choices, or asks for another date when none are open.
+
+### 2. Book an inspection
+
+<p align="center"><img src="docs/workflows/booking.png" alt="Booking workflow: validate customer details, make retries safe, verify the slot, create a Calendar event, and save the booking" width="100%"></p>
+
+After the caller confirms their name, phone number, ZIP code, date, and time, the workflow validates the details and checks the request ID for a prior attempt. It checks the selected slot again before creating the Google Calendar event. Then it assigns a readable `RF_` booking reference, saves the booking in Supabase, and returns the outcome. A repeated request uses the existing result instead of creating another appointment.
+
+### 3. Cancel or reschedule
+
+<p align="center"><img src="docs/workflows/appointment-changes.png" alt="Booking management workflow: find the appointment, require confirmation, apply a cancellation or reschedule, and save the change" width="100%"></p>
+
+Staff or the caller identifies the appointment using the customer details and existing slot. The workflow requires explicit confirmation before changing it. Cancellation removes the Calendar event; rescheduling first checks the replacement slot and only moves the event when that time is free. The resulting booking status and appointment time are then saved to Supabase.
+
+### 4. Record a callback
+
+<p align="center"><img src="docs/workflows/callbacks.png" alt="Callback workflow: validate the request, prevent duplicate submissions, save it, and return confirmation" width="100%"></p>
+
+The workflow checks the caller's name, US callback number, and reason, then uses the request ID to avoid saving the same callback twice. It records the request in Supabase and confirms success only after the save succeeds. A callback is associated with a booking only when a booking link is explicitly provided; otherwise it appears as an unlinked callback request for staff.
+
 ## Configuration
 
 Copy `.env.example` to `.env.local` and provide the values. Use Supabase's publishable and secret API keys from Project Settings > API Keys. Keep the secret key server only; never put it in a `NEXT_PUBLIC_` variable. Configure authorized staff as Supabase Auth users and list their email addresses in `STAFF_ALLOWED_EMAILS` (comma separated). `N8N_WEBHOOK_BASE_URL` must end in `/webhook`, without a trailing slash. Set the same variables in Vercel only after local live checks pass.
