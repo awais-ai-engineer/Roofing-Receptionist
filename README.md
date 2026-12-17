@@ -2,6 +2,13 @@
 
 Staff dashboard for roof inspections and callback requests. It reads existing Supabase `customers`, `bookings`, `callbacks`, and `automation_requests` records. Booking, availability, cancellation, rescheduling, and callback creation use the existing n8n webhooks. Completion and callback status updates write to Supabase on the server.
 
+## Project highlights
+
+- **Built:** A voice receptionist for inspection availability, booking, rescheduling, cancellation, and callbacks, with a staff dashboard.
+- **Stack:** ElevenLabs, n8n, Google Calendar, Next.js, TypeScript, and Supabase.
+- **Engineering:** Rechecks the selected slot before booking. The dashboard tracks request IDs and stops for review when an appointment change has an uncertain outcome.
+- **Validation:** 21 simulated dashboard API scenarios passed. Separately, reviewed browser-call logs showed a demo booking returned a calendar event ID and a failed callback was reported as unsaved. [Case study](https://awais.one/?case=roofing)
+
 ## Workflow walkthrough
 
 These screenshots are focused crops of the production n8n workflow. Each section shows one workflow area and explains what that part does.
